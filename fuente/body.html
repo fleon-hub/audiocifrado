@@ -1,0 +1,242 @@
+<header>
+  <h1>🔐 AudioCifrado</h1>
+  <p>Graba una nota de voz, cífrala con AES-256-GCM y envíala por WhatsApp. Solo quien tenga el token, la contraseña o la clave privada correcta podrá escucharla.</p>
+</header>
+<nav>
+  <button data-tab="enviar" class="on">🎤 Enviar</button>
+  <button data-tab="recibir">📥 Recibir</button>
+  <button data-tab="claves">🔑 Mis claves</button>
+  <button data-tab="aprende">📘 Cómo funciona</button>
+</nav>
+<main>
+
+<!-- ======================= ENVIAR ======================= -->
+<section id="tab-enviar" class="tab on">
+  <div class="card">
+    <h2>1. Graba o elige un audio</h2>
+    <div class="fila">
+      <button id="bGrabar" class="btn grande">⏺ Grabar</button>
+      <button id="bParar" class="btn ro grande oculto">⏹ Detener</button>
+      <span id="reloj" class="reloj">0:00</span>
+      <div class="nivel"><i id="nivel"></i></div>
+    </div>
+    <label>o elige un archivo de audio de tu equipo: <input type="file" id="fAudio" accept="audio/*"></label>
+    <div id="audioInfo" class="oculto">
+      <audio id="aPrevia" controls></audio>
+      <div class="ley" id="audioDatos"></div>
+    </div>
+    <div id="errGrab" class="aviso mal oculto"></div>
+  </div>
+
+  <div class="card">
+    <h2>2. Elige cómo se protegerá la clave</h2>
+    <div class="modo on" data-modo="token">
+      <label><input type="radio" name="modo" value="token" checked><b>Token temporal (o código QR)</b></label>
+      <small>La app genera un token aleatorio de 256 bits que caduca. El receptor lo pega o escanea su QR para descifrar.</small>
+      <div class="extra">
+        <label>Validez del token:
+          <select id="sValidez">
+            <option value="10">10 minutos</option>
+            <option value="60" selected>1 hora</option>
+            <option value="1440">24 horas</option>
+            <option value="10080">7 días</option>
+          </select>
+        </label>
+      </div>
+    </div>
+    <div class="modo" data-modo="ecdh">
+      <label><input type="radio" name="modo" value="ecdh"><b>Clave pública del contacto (ECDH)</b></label>
+      <small>Se usa la clave pública del receptor, que intercambiaron antes por QR. No hay que enviar ningún secreto.</small>
+      <div class="extra">
+        <select id="sContacto"></select>
+        <div id="sinContactos" class="aviso ojo oculto">Todavía no tienes contactos. Agrégalos en la pestaña <b>🔑 Mis claves</b> escaneando su QR.</div>
+      </div>
+    </div>
+    <div class="modo" data-modo="clave">
+      <label><input type="radio" name="modo" value="clave"><b>Contraseña acordada (PBKDF2)</b></label>
+      <small>Ambos conocen una contraseña. Se estira con PBKDF2-SHA256 (600 000 iteraciones) para frenar la fuerza bruta.</small>
+      <div class="extra"><input type="password" id="iClaveEnv" placeholder="Contraseña acordada" autocomplete="new-password"></div>
+    </div>
+    <label id="lFirmar"><input type="checkbox" id="cFirmar"> Firmar el archivo con mi identidad (ECDSA P-256) <span id="firmaNota" class="tag"></span></label>
+    <button id="bCifrar" class="btn ve grande" disabled>🔒 Cifrar audio</button>
+    <div id="errCif" class="aviso mal oculto"></div>
+  </div>
+
+  <div class="card oculto" id="resEnv">
+    <h2>3. Envía el archivo cifrado</h2>
+    <div class="aviso ok" id="resResumen"></div>
+    <div class="mapa" id="mapaEnv"></div><div class="ley" id="leyEnv"></div>
+    <div class="fila" style="margin-top:10px">
+      <button id="bCompartir" class="btn ve">📤 Compartir (WhatsApp)</button>
+      <button id="bDescBin" class="btn sec">⬇ Descargar .cifrado</button>
+      <button id="bDescTxt" class="btn sec">⬇ Descargar .txt</button>
+      <button id="bProbar" class="btn sec">🧪 Probar el descifrado aquí</button>
+    </div>
+    <div id="notaCompartir" class="aviso info oculto"></div>
+
+    <div id="cajaToken" class="oculto">
+      <h3>🎟️ Token para descifrar</h3>
+      <div class="aviso ojo"><b>Envía el token por un canal distinto al del archivo.</b> Si el archivo va por WhatsApp, muestra el QR en persona, dícteselo por llamada o mándalo por SMS o Signal. Si ambos viajan juntos, cualquiera que tenga el chat los tiene a los dos.</div>
+      <div class="qr">
+        <canvas id="qrToken" width="220" height="220"></canvas>
+        <div class="tokentxt"><div class="mono" id="tTexto"></div>
+          <p style="margin:8px 0 0">Caduca: <b id="tExp"></b><br>Huella del token: <span class="mono" id="tKid"></span></p>
+          <div class="fila"><button class="btn peq sec" id="bCopTok">📋 Copiar token</button>
+          <button class="btn peq sec" id="bCompTok">📤 Compartir token</button>
+          <button class="btn peq sec" id="bDescQR">⬇ Guardar QR</button></div>
+        </div>
+      </div>
+    </div>
+
+    <details><summary>🔬 Ver qué pasó por dentro</summary><table class="insp" id="inspEnv"></table></details>
+  </div>
+</section>
+
+<!-- ======================= RECIBIR ======================= -->
+<section id="tab-recibir" class="tab">
+  <div class="card">
+    <h2>1. Abre el archivo que te llegó</h2>
+    <p style="margin:0 0 6px;color:var(--gr);font-size:.9rem">En WhatsApp toca el documento y guárdalo (Descargas). Luego elígelo aquí. Sirven el <span class="mono">.cifrado</span> y el <span class="mono">.txt</span>.</p>
+    <input type="file" id="fCifrado">
+    <details><summary>…o pega el texto del archivo .txt</summary>
+      <textarea id="tArmado" placeholder="-----BEGIN AUDIO CIFRADO-----"></textarea>
+      <button class="btn peq sec" id="bLeerArmado">Leer texto</button>
+    </details>
+    <div id="errAbrir" class="aviso mal oculto"></div>
+  </div>
+
+  <div class="card oculto" id="cabRec">
+    <h2>2. Lo que dice la cabecera</h2>
+    <table class="insp" id="tCab"></table>
+    <div id="firmaRec" class="aviso oculto"></div>
+  </div>
+
+  <div class="card oculto" id="credRec">
+    <h2>3. Entrega la clave</h2>
+    <div id="credToken" class="oculto">
+      <label>Token recibido:<input type="text" id="iToken" placeholder="AT1-…" autocomplete="off" spellcheck="false"></label>
+      <div class="fila"><button class="btn peq sec" id="bEscTok">📷 Escanear QR</button>
+      <label class="btn peq sec" style="margin:0">🖼️ QR desde imagen<input type="file" accept="image/*" id="fQRTok" class="oculto"></label></div>
+    </div>
+    <div id="credClave" class="oculto"><label>Contraseña acordada:<input type="password" id="iClaveRec" autocomplete="off"></label></div>
+    <div id="credEcdh" class="oculto aviso info"></div>
+    <details><summary>🧪 Laboratorio (para la clase)</summary>
+      <label>Antes de descifrar, alterar el archivo:
+        <select id="sManip">
+          <option value="">No alterar nada</option>
+          <option value="ct">Cambiar 1 bit del audio cifrado</option>
+          <option value="tag">Cambiar 1 bit de la etiqueta GCM</option>
+          <option value="exp">Extender la caducidad en la cabecera (+30 días)</option>
+        </select></label>
+      <label><input type="checkbox" id="cIgnorarExp"> Ignorar la caducidad (demuestra que la impone la app, no la matemática)</label>
+    </details>
+    <button id="bDescifrar" class="btn ve grande">🔓 Descifrar</button>
+    <div id="errDesc" class="aviso mal oculto"></div>
+  </div>
+
+  <div class="card oculto" id="resRec">
+    <h2>4. Escucha el audio</h2>
+    <div class="aviso ok" id="resRecTxt"></div>
+    <audio id="aRec" controls></audio>
+    <button class="btn peq sec" id="bDescAudio">⬇ Guardar audio descifrado</button>
+    <details><summary>🔬 Ver qué pasó por dentro</summary><table class="insp" id="inspRec"></table></details>
+  </div>
+</section>
+
+<!-- ======================= CLAVES ======================= -->
+<section id="tab-claves" class="tab">
+  <div class="card">
+    <h2>Mi identidad</h2>
+    <div id="sinId">
+      <p>Genera tu par de claves. Se crean dos: una <b>ECDH P-256</b> para recibir audios cifrados y otra <b>ECDSA P-256</b> para firmar lo que envías. Las privadas se quedan en este navegador.</p>
+      <label>Tu nombre (como te verán tus contactos):<input type="text" id="iNombre" maxlength="40" placeholder="Ej.: Freddy"></label>
+      <button class="btn" id="bGenId">🔑 Generar mis claves</button>
+    </div>
+    <div id="conId" class="oculto">
+      <p>Muestra este QR a tu contacto o compártele el texto. Es tu <b>tarjeta pública</b>: no contiene nada secreto.</p>
+      <div class="qr"><canvas id="qrId" width="220" height="220"></canvas>
+        <div class="tokentxt"><b id="idNombre"></b><br>Huella (número de seguridad):<br><span class="mono" id="idHuella" style="font-size:1.05rem"></span>
+          <div class="mono" id="idTarjeta" style="font-size:.72rem;margin-top:8px;color:var(--gr)"></div>
+          <div class="fila"><button class="btn peq sec" id="bCopId">📋 Copiar tarjeta</button><button class="btn peq sec" id="bCompId">📤 Compartir</button><button class="btn peq sec" id="bDescQRId">⬇ Guardar QR</button></div>
+        </div></div>
+      <div class="aviso ojo">Comparen la huella en persona o por llamada. Si coincide en los dos teléfonos, nadie cambió la clave por el camino (ataque de intermediario).</div>
+      <button class="btn peq ro" id="bBorrarId">🗑 Borrar mi identidad</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Mis contactos</h2>
+    <label>Tarjeta pública del contacto:<textarea id="tTarjeta" placeholder="AP1-…"></textarea></label>
+    <div class="fila"><button class="btn peq" id="bAgregar">➕ Agregar</button>
+      <button class="btn peq sec" id="bEscId">📷 Escanear QR</button>
+      <label class="btn peq sec" style="margin:0">🖼️ QR desde imagen<input type="file" accept="image/*" id="fQRId" class="oculto"></label></div>
+    <div id="msgCont" class="aviso oculto"></div>
+    <div id="listaCont"></div>
+  </div>
+</section>
+
+<!-- ======================= APRENDE ======================= -->
+<section id="tab-aprende" class="tab">
+  <div class="card">
+    <h2>El recorrido completo</h2>
+    <div class="flujo"><div>🎤 Audio</div><b>→</b><div>🔑 Clave de 256 bits<br><small>HKDF · ECDH · PBKDF2</small></div><b>→</b><div>🔒 AES-256-GCM</div><b>→</b><div>✍️ Firma ECDSA<br><small>opcional</small></div><b>→</b><div>📄 archivo .cifrado</div><b>→</b><div>💬 WhatsApp</div><b>→</b><div>🔓 Receptor</div></div>
+    <p>WhatsApp ya cifra sus mensajes de extremo a extremo con el protocolo Signal. Aquí ponemos una capa más que no depende de nadie: el archivo viaja cifrado con una clave que WhatsApp nunca ve. Si alguien entra a tu copia de seguridad, al teléfono del receptor sin el token o a un reenvío del chat, solo encuentra bytes sin sentido.</p>
+
+    <div class="paso"><h3>1. Grabar</h3>
+      <p>El navegador graba con <span class="tag">MediaRecorder</span> y produce un audio comprimido (Opus en WebM o AAC en MP4). Para la criptografía eso es solo una secuencia de bytes. Al cifrar no importa si es voz, una foto o un PDF.</p></div>
+
+    <div class="paso"><h3>2. Obtener la clave AES</h3>
+      <p>AES necesita una clave de exactamente 256 bits. La app la obtiene de tres maneras:</p>
+      <ul>
+        <li><b>Token temporal.</b> Se generan 32 bytes con <span class="tag">crypto.getRandomValues</span>, el generador seguro del sistema. Como el token ya tiene 256 bits de entropía, basta con <b>HKDF-SHA256</b>: mezcla el token con una <i>sal</i> aleatoria de 16 bytes y con la fecha de caducidad, y entrega la clave. Si alguien cambia la fecha, obtiene otra clave y el descifrado falla.</li>
+        <li><b>ECDH.</b> Es Diffie-Hellman sobre la curva P-256. El emisor crea un par de claves <i>efímero</i> solo para este audio y lo combina con la clave pública del receptor. El receptor hace lo mismo con su clave privada y la pública efímera que viene en el archivo. Los dos llegan al mismo secreto sin haberlo enviado nunca, y HKDF lo convierte en la clave AES. Como el par efímero se descarta, cada audio tiene una clave distinta.</li>
+        <li><b>Contraseña.</b> Una contraseña humana tiene poca entropía, así que se usa <b>PBKDF2-SHA256</b> con 600 000 iteraciones. Cada intento del atacante cuesta 600 000 cálculos de HMAC. Por eso el token no necesita PBKDF2 y la contraseña sí.</li>
+      </ul></div>
+
+    <div class="paso"><h3>3. Cifrar con AES-256-GCM</h3>
+      <p>GCM es un modo <b>autenticado</b>. Cifra en modo contador (CTR) y al final calcula una <b>etiqueta</b> de 16 bytes con GHASH. Esa etiqueta cubre el audio cifrado y también la cabecera, que se pasa como <i>datos adicionales autenticados</i> (AAD). La cabecera viaja visible pero no se puede modificar: si cambia un solo bit, la etiqueta no coincide y el descifrado se rechaza entero.</p>
+      <p>El <b>IV</b> (12 bytes) es aleatorio en cada archivo. Repetir un IV con la misma clave en GCM es un error grave: revela el XOR de los dos textos y permite falsificar etiquetas.</p></div>
+
+    <div class="paso"><h3>4. Firmar (opcional)</h3>
+      <p>Si tienes identidad, la app firma <span class="mono">cabecera + audio cifrado</span> con <b>ECDSA P-256 / SHA-256</b>. El receptor verifica la firma con tu clave pública. Así sabe <i>quién</i> lo envió, algo que el token o la contraseña no prueban, porque cualquiera que los conozca puede cifrar.</p></div>
+
+    <div class="paso"><h3>5. Empaquetar y enviar</h3>
+      <p>Estructura del archivo <span class="mono">.cifrado</span>:</p>
+      <p class="mono" style="font-size:.85rem">"AUDCIF01" | largo cabecera (4 B) | cabecera JSON | largo firma (4 B) | firma | audio cifrado | etiqueta GCM (16 B)</p>
+      <p>Android no deja compartir cualquier tipo de archivo desde el navegador, por eso también existe la versión <span class="mono">.txt</span>: los mismos bytes en Base64 entre líneas <span class="mono">-----BEGIN AUDIO CIFRADO-----</span>, como hace PGP con su «armadura ASCII».</p></div>
+
+    <div class="paso"><h3>6. Descifrar</h3>
+      <p>El receptor abre el archivo y la app lee la cabecera. Si hay firma, la verifica. En modo token revisa la caducidad. Después recalcula la clave por el mismo camino y AES-GCM comprueba la etiqueta antes de entregar un solo byte de audio.</p></div>
+  </div>
+
+  <div class="card">
+    <h2>Lo que esta app no resuelve (y conviene discutir)</h2>
+    <ul>
+      <li><b>La caducidad la impone la app, no la matemática.</b> El token caducado sigue derivando la clave correcta. Una versión modificada de la app podría ignorar la fecha. Para una caducidad real hace falta un servidor que guarde la clave y la borre al vencer. Lo puedes comprobar en el laboratorio de la pestaña Recibir.</li>
+      <li><b>El token y el archivo por el mismo chat anulan la protección.</b> Sepáralos.</li>
+      <li><b>La cabecera no es secreta.</b> Se ve el tipo de audio, el tamaño, la fecha y los nombres. Está protegida contra cambios, pero no contra lectura.</li>
+      <li><b>Las claves privadas viven en el navegador</b> (localStorage, en formato JWK). Si alguien controla el teléfono, las tiene. Las apps reales usan el Keystore de Android o el Secure Enclave de iOS.</li>
+      <li><b>Sin verificar la huella, ECDH no frena un ataque de intermediario.</b> Si te pasan una tarjeta falsa, cifrarás para el atacante.</li>
+      <li><b>El audio descifrado ya no está protegido.</b> El receptor puede grabarlo o reenviarlo.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Actividades sugeridas</h2>
+    <ol class="act">
+      <li>Cifra un audio con token y prueba descifrarlo con un token distinto. ¿Qué detecta la app primero, la huella o la etiqueta GCM?</li>
+      <li>En el laboratorio, cambia 1 bit del audio cifrado y luego 1 bit de la etiqueta. Explica por qué GCM rechaza ambos.</li>
+      <li>Extiende la caducidad en la cabecera. ¿Por qué falla aunque el token sea correcto? Repite con un archivo firmado: ¿qué control salta antes?</li>
+      <li>Cifra el mismo audio dos veces con el mismo contacto ECDH. Compara la sal, el IV y la clave efímera en «Ver qué pasó por dentro».</li>
+      <li>Abre el <span class="mono">.cifrado</span> con un editor hexadecimal y localiza cada parte del mapa de bytes.</li>
+      <li>Mide cuánto tarda PBKDF2 en tu celular. ¿Cuántas contraseñas por segundo podría probar un atacante con ese mismo equipo?</li>
+    </ol>
+  </div>
+</section>
+</main>
+
+<div id="escaner" class="oculto">
+  <video id="vEsc" playsinline muted></video>
+  <p id="escMsg">Apunta la cámara al código QR…</p>
+  <button class="btn sec" id="bCerrarEsc">Cancelar</button>
+</div>
+<footer>AudioCifrado · Criptología Aplicada · Funciona sin conexión; nada sale de tu equipo salvo lo que tú compartes.</footer>

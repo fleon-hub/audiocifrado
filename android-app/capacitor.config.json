@@ -1,0 +1,6 @@
+{
+  "appId": "ec.edu.cenestur.audiocifrado",
+  "appName": "AudioCifrado",
+  "webDir": "www",
+  "android": { "allowMixedContent": false }
+}

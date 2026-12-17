@@ -1,0 +1,47 @@
+name: Compilar APK de Android
+on:
+  push:
+    branches: [main]
+    paths: ['fuente/**', 'android-app/**', '.github/workflows/apk.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '24' }
+      - name: Armar la app web y sincronizar Capacitor
+        working-directory: android-app
+        run: |
+          npm ci
+          python3 ../fuente/build.py --app www
+          npx cap sync android
+      - name: Preparar la firma
+        env:
+          KS: ${{ secrets.AC_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KS" ]; then echo "$KS" | base64 -d > $RUNNER_TEMP/ac.jks; echo "AC_KEYSTORE=$RUNNER_TEMP/ac.jks" >> $GITHUB_ENV; fi
+      - name: Compilar
+        working-directory: android-app/android
+        env:
+          AC_KEYSTORE_PASS: ${{ secrets.AC_KEYSTORE_PASS }}
+          AC_KEY_ALIAS: audiocifrado
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk $RUNNER_TEMP/AudioCifrado.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: AudioCifrado-apk, path: '${{ runner.temp }}/AudioCifrado.apk' }
+      - name: Publicar en Releases (enlace fijo de descarga)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk
+          name: AudioCifrado para Android
+          body: "Descarga AudioCifrado.apk en el celular Android y ábrelo para instalar (permite instalar apps de origen desconocido)."
+          files: ${{ runner.temp }}/AudioCifrado.apk
+          make_latest: true

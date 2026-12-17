@@ -1,0 +1,21 @@
+{
+  "name": "audiocifrado-android",
+  "version": "1.0.0",
+  "description": "AudioCifrado para Android (Capacitor)",
+  "main": "index.js",
+  "scripts": {
+    "build:web": "python3 ../fuente/build.py --app www",
+    "sync": "npx cap sync android"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/cli": "^9.2.0",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/share": "^9.0.2"
+  },
+  "private": true
+}
