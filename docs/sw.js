@@ -1,6 +1,6 @@
 // Service worker de AudioCifrado: guarda la app para que abra sin conexión
 // y recibe los archivos que Android comparte con la app instalada (share_target).
-const CACHE = 'audiocifrado-v2';
+const CACHE = 'audiocifrado-v3';
 const ARCHIVOS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARCHIVOS)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== 'audiocifrado-compartido').map(k => caches.delete(k)))).then(() => self.clients.claim())); });

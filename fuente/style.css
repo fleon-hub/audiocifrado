@@ -67,3 +67,9 @@ summary{cursor:pointer;color:var(--az);font-weight:600}
 .tag{display:inline-block;background:#eef2f8;border-radius:5px;padding:0 6px;font-size:.8rem;color:#344}
 footer{text-align:center;color:var(--gr);font-size:.8rem;padding:20px}
 ol.act li{margin-bottom:6px}
+.medidor{display:flex;align-items:center;gap:10px;margin-top:8px}
+.medidor b{font-size:.85rem;flex:1}
+.medidor .nivel{flex:0 0 35%;min-width:80px}
+#nivelAlg{transition:width .3s}
+table.niveles td{font-size:.82rem}
+table.niveles td:first-child{width:auto;color:inherit}

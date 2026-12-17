@@ -21,9 +21,9 @@
       <div class="nivel"><i id="nivel"></i></div>
     </div>
     <label>Calidad de grabación:
-      <select id="sCalidad" style="width:auto">
-        <option value="16" selected>Voz, 16 kbps (como WhatsApp; cabe en un enlace hasta ~20 s)</option>
-        <option value="32">Normal, 32 kbps</option>
+      <select id="sCalidad">
+        <option value="16" selected>Voz · 16 kbps (enlace hasta ~20 s)</option>
+        <option value="32">Normal · 32 kbps</option>
         <option value="0">Alta (la del navegador)</option>
       </select></label>
     <label>o elige un archivo de audio de tu equipo: <input type="file" id="fAudio" accept="audio/*"></label>
@@ -35,7 +35,29 @@
   </div>
 
   <div class="card">
-    <h2>2. Elige cómo se protegerá la clave</h2>
+    <h2>2. Elige el nivel de protección</h2>
+    <label>Algoritmo:
+      <select id="sAlg">
+        <optgroup label="Modernos (recomendados)">
+          <option value="AES-256-GCM" selected>AES-256-GCM (recomendado)</option>
+          <option value="AES-128-GCM">AES-128-GCM</option>
+          <option value="AES-256-CBC-HMAC">AES-256-CBC + HMAC-SHA256</option>
+        </optgroup>
+        <optgroup label="Sin autenticación (se alteran sin que se note)">
+          <option value="AES-256-CBC">AES-256-CBC sin MAC</option>
+          <option value="AES-256-CTR">AES-256-CTR sin MAC</option>
+        </optgroup>
+        <optgroup label="Tradicionales (para romperlos en clase)">
+          <option value="PIN4">PIN de 4 dígitos + AES</option>
+          <option value="XOR">XOR con palabra clave (Vigenère)</option>
+          <option value="CESAR">César de bytes</option>
+        </optgroup>
+      </select></label>
+    <div class="medidor"><div class="nivel" style="height:14px"><i id="nivelAlg"></i></div><b id="nivelTxt"></b></div>
+    <p id="descAlg" style="font-size:.88rem;color:var(--gr);margin:4px 0 10px"></p>
+    <div id="bloqueTrad" class="oculto"><label><span id="lTrad"></span><input type="text" id="iTrad" autocomplete="off" spellcheck="false"></label></div>
+    <div id="bloqueModos">
+    <h3>¿De dónde sale la clave?</h3>
     <div class="modo on" data-modo="token">
       <label><input type="radio" name="modo" value="token" checked><b>Token temporal (o código QR)</b></label>
       <small>La app genera un token aleatorio de 256 bits que caduca. El receptor lo pega o escanea su QR para descifrar.</small>
@@ -62,6 +84,7 @@
       <label><input type="radio" name="modo" value="clave"><b>Contraseña acordada (PBKDF2)</b></label>
       <small>Ambos conocen una contraseña. Se estira con PBKDF2-SHA256 (600 000 iteraciones) para frenar la fuerza bruta.</small>
       <div class="extra"><input type="password" id="iClaveEnv" placeholder="Contraseña acordada" autocomplete="new-password"></div>
+    </div>
     </div>
     <label id="lFirmar"><input type="checkbox" id="cFirmar"> Firmar el archivo con mi identidad (ECDSA P-256) <span id="firmaNota" class="tag"></span></label>
     <button id="bCifrar" class="btn ve grande" disabled>🔒 Cifrar audio</button>
@@ -142,18 +165,27 @@
     </div>
     <div id="credClave" class="oculto"><label>Contraseña acordada:<input type="password" id="iClaveRec" autocomplete="off"></label></div>
     <div id="credEcdh" class="oculto aviso info"></div>
+    <div id="credTrad" class="oculto"><label><span id="lTradRec"></span><input type="text" id="iTradRec" autocomplete="off" spellcheck="false"></label></div>
     <details><summary>🧪 Laboratorio (para la clase)</summary>
       <label>Antes de descifrar, alterar el archivo:
         <select id="sManip">
           <option value="">No alterar nada</option>
           <option value="ct">Cambiar 1 bit del audio cifrado</option>
-          <option value="tag">Cambiar 1 bit de la etiqueta GCM</option>
+          <option value="tag">Cambiar 1 bit del final (etiqueta GCM, HMAC o último bloque)</option>
           <option value="exp">Extender la caducidad en la cabecera (+30 días)</option>
         </select></label>
       <label><input type="checkbox" id="cIgnorarExp"> Ignorar la caducidad (demuestra que la impone la app, no la matemática)</label>
     </details>
     <button id="bDescifrar" class="btn ve grande">🔓 Descifrar</button>
     <div id="errDesc" class="aviso mal oculto"></div>
+  </div>
+
+  <div class="card oculto" id="ataqueRec">
+    <h2>🔨 Atacar sin la clave</h2>
+    <p style="margin:0 0 6px;font-size:.9rem;color:var(--gr)">Haz de atacante: la app intenta recuperar el audio sin el token, la contraseña ni la clave privada, con el ataque que corresponde al algoritmo.</p>
+    <button class="btn ro" id="bAtacar">🔨 Intentar romperlo</button>
+    <div class="nivel oculto" id="progAtaque" style="height:8px;margin:8px 0"><i></i></div>
+    <div id="logAtaque" class="mono" style="font-size:.8rem;white-space:pre-wrap"></div>
   </div>
 
   <div class="card oculto" id="resRec">
@@ -231,6 +263,22 @@
   </div>
 
   <div class="card">
+    <h2>Niveles de protección: cómo se rompe cada uno</h2>
+    <p style="font-size:.9rem">Cifra el mismo audio con cada opción y usa <b>🔨 Intentar romperlo</b> en la pestaña Recibir.</p>
+    <div style="overflow-x:auto"><table class="insp niveles">
+      <tr><td><b>Algoritmo</b></td><td><b>Seguridad de la clave</b></td><td><b>Integridad</b></td><td><b>Cómo cae</b></td></tr>
+      <tr><td>César de bytes</td><td>8 bits (255 claves)</td><td>No</td><td>Fuerza bruta en milisegundos, reconociendo la firma del formato (texto conocido).</td></tr>
+      <tr><td>XOR con palabra clave</td><td>Nula en la práctica</td><td>No</td><td>Análisis de frecuencias por columnas (Kasiski/Friedman): los bytes 0x00 del formato delatan la clave.</td></tr>
+      <tr><td>PIN de 4 dígitos + AES-GCM</td><td>≈13 bits (10 000)</td><td>Sí</td><td>Fuerza bruta del PIN. AES no sirve de nada si la clave sale de un espacio tan pequeño; la etiqueta GCM confirma el acierto.</td></tr>
+      <tr><td>AES-CBC sin MAC</td><td>256 bits</td><td>No</td><td>No se adivina la clave, pero se altera el audio sin que se note; con un oráculo de relleno se descifra sin la clave.</td></tr>
+      <tr><td>AES-CTR sin MAC</td><td>256 bits</td><td>No</td><td>Maleable: cambiar un bit del cifrado cambia el mismo bit del audio.</td></tr>
+      <tr><td>Contraseña (PBKDF2) + AES</td><td>La de la contraseña</td><td>Sí</td><td>Diccionario. PBKDF2 lo vuelve lento (~10 intentos/s), pero «cenestur2026» cae igual.</td></tr>
+      <tr><td>AES-128-GCM</td><td>128 bits</td><td>Sí</td><td>Ningún ataque práctico. Con Grover (cuántico) bajaría a ~64 bits.</td></tr>
+      <tr><td>AES-256-GCM · AES-CBC + HMAC</td><td>256 bits</td><td>Sí</td><td>Ningún ataque práctico conocido, ni siquiera cuántico. Lo débil es el canal del token o la contraseña.</td></tr>
+    </table></div>
+  </div>
+
+  <div class="card">
     <h2>Lo que esta app no resuelve (y conviene discutir)</h2>
     <ul>
       <li><b>La caducidad la impone la app, no la matemática.</b> El token caducado sigue derivando la clave correcta. Una versión modificada de la app podría ignorar la fecha. Para una caducidad real hace falta un servidor que guarde la clave y la borre al vencer. Lo puedes comprobar en el laboratorio de la pestaña Recibir.</li>
@@ -250,6 +298,9 @@
       <li>Extiende la caducidad en la cabecera. ¿Por qué falla aunque el token sea correcto? Repite con un archivo firmado: ¿qué control salta antes?</li>
       <li>Cifra el mismo audio dos veces con el mismo contacto ECDH. Compara la sal, el IV y la clave efímera en «Ver qué pasó por dentro».</li>
       <li>Abre el <span class="mono">.cifrado</span> con un editor hexadecimal y localiza cada parte del mapa de bytes.</li>
+      <li>Cifra con XOR usando una palabra de 3 letras y luego de 12. ¿Cuál tarda más en caer? ¿Por qué el largo de la clave no salva a XOR?</li>
+      <li>Cifra con AES-256-CTR, cambia 1 bit en el laboratorio y descifra con el token correcto. Repite con AES-256-GCM. Explica la diferencia.</li>
+      <li>Usa el modo contraseña con «cenestur2026» y ataca el archivo. Luego usa una frase de 5 palabras al azar.</li>
       <li>Mide cuánto tarda PBKDF2 en tu celular. ¿Cuántas contraseñas por segundo podría probar un atacante con ese mismo equipo?</li>
     </ol>
   </div>
