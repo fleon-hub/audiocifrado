@@ -20,6 +20,12 @@
       <span id="reloj" class="reloj">0:00</span>
       <div class="nivel"><i id="nivel"></i></div>
     </div>
+    <label>Calidad de grabación:
+      <select id="sCalidad" style="width:auto">
+        <option value="16" selected>Voz, 16 kbps (como WhatsApp; cabe en un enlace hasta ~20 s)</option>
+        <option value="32">Normal, 32 kbps</option>
+        <option value="0">Alta (la del navegador)</option>
+      </select></label>
     <label>o elige un archivo de audio de tu equipo: <input type="file" id="fAudio" accept="audio/*"></label>
     <div id="audioInfo" class="oculto">
       <audio id="aPrevia" controls></audio>
@@ -70,8 +76,10 @@
       <button id="bCompartir" class="btn ve">📤 Compartir (WhatsApp)</button>
       <button id="bDescBin" class="btn sec">⬇ Descargar .cifrado</button>
       <button id="bDescTxt" class="btn sec">⬇ Descargar .txt</button>
+      <button id="bEnlace" class="btn sec">🔗 Enviar como enlace</button>
       <button id="bProbar" class="btn sec">🧪 Probar el descifrado aquí</button>
     </div>
+    <p id="notaEnlace" style="font-size:.85rem;color:var(--gr);margin:2px 0 0"></p>
     <div id="notaCompartir" class="aviso info oculto"></div>
 
     <div id="cajaToken" class="oculto">
@@ -101,6 +109,20 @@
     <details><summary>…o pega el texto del archivo .txt</summary>
       <textarea id="tArmado" placeholder="-----BEGIN AUDIO CIFRADO-----"></textarea>
       <button class="btn peq sec" id="bLeerArmado">Leer texto</button>
+    </details>
+    <details><summary>📲 Abrir directo desde WhatsApp</summary>
+      <p><b>Si te enviaron un enlace</b> (botón «Enviar como enlace»): tócalo en el chat y la app se abre con el audio cargado. Funciona igual en iPhone, Android y PC.</p>
+      <p><b>Android con el APK</b>: toca el documento <span class="mono">.cifrado</span> y elige AudioCifrado en «Abrir con», o usa Compartir → AudioCifrado.</p>
+      <p><b>Android con la app web instalada</b> (Chrome → Instalar app): en WhatsApp toca Compartir sobre el documento y elige AudioCifrado.</p>
+      <p><b>iPhone</b>: Apple no deja que las apps web aparezcan en la hoja Compartir. Se resuelve con un atajo de la app Atajos (se arma una sola vez):</p>
+      <ol style="font-size:.9rem">
+        <li>Abre <b>Atajos</b> → <b>+</b> y nómbralo <i>Abrir en AudioCifrado</i>.</li>
+        <li>Toca <b>ⓘ</b> y activa <b>Mostrar en la hoja para compartir</b>. En tipos deja <b>Archivos</b>.</li>
+        <li>Agrega la acción <b>Codificar en Base64</b> (entrada: <i>Entrada del atajo</i>; saltos de línea: <b>Ninguno</b>).</li>
+        <li>Agrega la acción <b>URL</b> con el texto <span class="mono">https://fleon-hub.github.io/audiocifrado/#a=</span> y, al final, la variable <i>Texto codificado en Base64</i>.</li>
+        <li>Agrega la acción <b>Abrir URL</b>.</li>
+      </ol>
+      <p style="font-size:.9rem">Desde entonces: en WhatsApp abre el documento → Compartir → <b>Abrir en AudioCifrado</b>. Se abre en Safari con el audio cargado. El archivo va dentro del enlace después del <span class="mono">#</span>, y esa parte nunca se envía al servidor. Ojo: en iPhone, Safari y el ícono de la pantalla de inicio guardan las claves por separado. Para el modo de clave pública crea tu identidad también en Safari, o usa token o contraseña.</p>
     </details>
     <div id="errAbrir" class="aviso mal oculto"></div>
   </div>

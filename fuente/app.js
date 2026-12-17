@@ -254,7 +254,8 @@ $('#bGrabar').onclick=async()=>{
   if(mime===null||!navigator.mediaDevices){ mostrar('#errGrab','Este navegador no permite grabar. Elige un archivo de audio. (La grabación necesita abrir la app desde <b>https://</b> o como archivo en la PC).'); return; }
   try{ recStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}); }
   catch(e){ mostrar('#errGrab','No se pudo usar el micrófono ('+e.name+'). Revisa el permiso del navegador. La grabación necesita <b>https://</b>.'); return; }
-  rec=new MediaRecorder(recStream, mime?{mimeType:mime}:{}); recChunks=[];
+  const opRec=mime?{mimeType:mime}:{}; const kbps=+$('#sCalidad').value; if(kbps) opRec.audioBitsPerSecond=kbps*1000;
+  rec=new MediaRecorder(recStream, opRec); recChunks=[];
   rec.ondataavailable=e=>{ if(e.data.size) recChunks.push(e.data); };
   rec.onstop=async()=>{
     const tipo=(rec.mimeType||mime||'audio/webm'); const blob=new Blob(recChunks,{type:tipo});
@@ -301,7 +302,7 @@ function pintarResultado(r){
   // token
   $('#cajaToken').classList.toggle('oculto', r.h.modo!=='token');
   if(r.h.modo==='token'){ $('#tTexto').textContent=r.token.texto; $('#tExp').textContent=fecha(r.h.exp); $('#tKid').textContent=r.h.kid; dibujarQR($('#qrToken'), r.token.texto); }
-  tabla('#inspEnv', r.det); mostrar('#notaCompartir');
+  tabla('#inspEnv', r.det); mostrar('#notaCompartir'); pintarEnlace(r);
   $('#resEnv').classList.remove('oculto'); $('#resEnv').scrollIntoView({behavior:'smooth'});
 }
 $('#bDescBin').onclick=()=>descargar(est.res.archivo, est.nombreArch+'.cifrado');
@@ -415,3 +416,46 @@ window.recibirTextoNativo = txt => {
   if(/AP1-/.test(t)){ document.querySelector('nav button[data-tab=claves]').click(); $('#tTarjeta').value=t.match(/AP1-[A-Za-z0-9_-]+/)[0]; agregarContacto($('#tTarjeta').value); return; }
   if(/BEGIN AUDIO CIFRADO/.test(t)){ document.querySelector('nav button[data-tab=recibir]').click(); cargarPaquete(enc.encode(t)); }
 };
+
+/* ---------- enviar y recibir por enlace ----------
+   El archivo cifrado viaja en el fragmento (#a=...) de la URL. El navegador nunca envía el
+   fragmento al servidor: GitHub Pages solo entrega la app, no ve el audio cifrado. */
+const URL_PUBLICA = (location.protocol==='https:' && !NATIVO) ? location.origin+location.pathname : 'https://fleon-hub.github.io/audiocifrado/';
+const MAX_ENLACE = 60000; // WhatsApp corta los mensajes de más de ~65 000 caracteres
+function enlaceDe(bytes){ return URL_PUBLICA+'#a='+b64u(bytes); }
+function pintarEnlace(r){
+  const url=enlaceDe(r.archivo), b=$('#bEnlace'), n=$('#notaEnlace');
+  b.disabled = url.length>MAX_ENLACE;
+  n.textContent = url.length>MAX_ENLACE
+    ? 'Este audio es largo para un enlace ('+url.length.toLocaleString('es-EC')+' caracteres; WhatsApp admite unos 60 000). Envía el archivo, o graba en calidad «Voz» hasta ~20 s.'
+    : 'Enlace de '+url.length.toLocaleString('es-EC')+' caracteres. Quien lo toque en WhatsApp abre la app con el audio ya cargado; igual necesitará el token, la contraseña o su clave.';
+}
+$('#bEnlace').onclick=async()=>{
+  const url=enlaceDe(est.res.archivo), txt='🔐 Audio cifrado. Toca para abrirlo en AudioCifrado:\n'+url;
+  try{ if(navigator.share){ await navigator.share({text:txt}); return; } }catch(e){ if(e.name==='AbortError') return; }
+  await copiar(txt, $('#bEnlace')); mostrar('#notaCompartir','Enlace copiado. Pégalo en el chat de WhatsApp.','info');
+};
+function recibirBytes(u, origen){
+  document.querySelector('nav button[data-tab=recibir]').click();
+  cargarPaquete(u);
+  if(origen && !$('#cabRec').classList.contains('oculto')) mostrar('#errAbrir', '📥 Archivo recibido '+origen+'. Ahora entrega la clave y pulsa Descifrar.', 'ok');
+}
+function leerHash(){
+  const m=location.hash.match(/^#(?:a|archivo)=([\s\S]+)$/); if(!m) return;
+  history.replaceState(null,'',location.pathname+location.search);
+  let u; try{ u=unb64u(decodeURIComponent(m[1]).replace(/\s+/g,'')); }catch(e){ document.querySelector('nav button[data-tab=recibir]').click(); mostrar('#errAbrir','El enlace está incompleto o dañado.'); return; }
+  recibirBytes(u, 'desde un enlace');
+}
+window.addEventListener('hashchange', leerHash); leerHash();
+// Android con la app web instalada: «Compartir → AudioCifrado» (share_target del manifest).
+(async()=>{
+  if(!/[?&]recibido=1/.test(location.search) || !('caches' in window)) return;
+  history.replaceState(null,'',location.pathname);
+  const c=await caches.open('audiocifrado-compartido');
+  const f=await c.match('./__compartido'), t=await c.match('./__compartido_txt');
+  await c.delete('./__compartido'); await c.delete('./__compartido_txt');
+  if(f) recibirBytes(new Uint8Array(await f.arrayBuffer()), 'desde Compartir');
+  else if(t) window.recibirTextoNativo(await t.text());
+})();
+// PC con la app instalada: doble clic en un .cifrado (file_handlers del manifest).
+if('launchQueue' in window) launchQueue.setConsumer(async p=>{ if(p.files && p.files.length){ const f=await p.files[0].getFile(); recibirBytes(new Uint8Array(await f.arrayBuffer()), 'al abrir '+f.name); } });
