@@ -48,7 +48,7 @@ public class MainActivity extends BridgeActivity {
         } else {
             return;
         }
-        final String js;
+        String js;
         try {
             if (uri != null) {
                 byte[] datos = leer(uri);
