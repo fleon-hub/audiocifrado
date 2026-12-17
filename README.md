@@ -8,6 +8,6 @@ Proyecto didáctico de la asignatura Criptología Aplicada (CENESTUR).
 
 - `docs/`: versión web instalable (PWA), publicada con GitHub Pages. En iPhone: Safari → Compartir → «Agregar a pantalla de inicio».
 - `android-app/`: proyecto Capacitor para Android. GitHub Actions compila el APK y lo publica en *Releases*.
-- `fuente/`: código fuente. `python3 fuente/build.py --pwa docs` regenera la página.
+- `fuente/`: código fuente. `python3 fuente/build.py --pwa docs` regenera la página y el manual (`docs/manual.html`, desde `fuente/pwa_extra/manual.md`).
 
 Librerías incluidas: qrcode-generator (MIT, Kazuhiko Arase) y jsQR (Apache-2.0, Cosmo Wolfe).

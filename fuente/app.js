@@ -703,3 +703,13 @@ $('#bAtacar').onclick=async()=>{
   }catch(e){ log('Error: '+(e.message||e)); console.error(e); }
   b.disabled=false;
 };
+
+// En la PC: arrastrar y soltar un .cifrado (o .txt) en cualquier parte de la ventana.
+window.addEventListener('dragover', e=>{ if(e.dataTransfer && Array.from(e.dataTransfer.types).includes('Files')) e.preventDefault(); });
+window.addEventListener('drop', async e=>{
+  const f=e.dataTransfer && e.dataTransfer.files[0]; if(!f) return; e.preventDefault();
+  if(/^audio\//.test(f.type)){ document.querySelector('nav button[data-tab=enviar]').click(); await ponerAudio(new Uint8Array(await f.arrayBuffer()), f.type, f.name); return; }
+  recibirBytes(new Uint8Array(await f.arrayBuffer()), 'al soltar '+f.name);
+});
+// En la app nativa o en el archivo local, el manual se abre desde GitHub Pages.
+if(NATIVO || location.protocol==='file:') $('#enlManual').href='https://fleon-hub.github.io/audiocifrado/manual.html';

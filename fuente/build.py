@@ -31,6 +31,7 @@ if a[:1] == ['--pwa']:
     (out / 'index.html').write_text(html(PWA_HEAD), encoding='utf-8')
     for f in ['manifest.webmanifest', 'sw.js', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png']:
         shutil.copy(d / 'pwa_extra' / f, out / f)
+    import subprocess; subprocess.run([sys.executable, str(d / 'manual.py'), str(out / 'manual.html')], check=True)
     print('PWA en', out)
 elif a[:1] == ['--app']:
     out = pathlib.Path(a[1]); out.mkdir(parents=True, exist_ok=True)

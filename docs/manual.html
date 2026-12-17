@@ -1,0 +1,279 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Manual de usuario · AudioCifrado</title><meta name="theme-color" content="#1f4e9c"><link rel="icon" href="icon-192.png">
+<style>
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;max-width:860px;margin:0 auto;padding:16px;line-height:1.55;color:#1b2430}
+h1{color:#1f4e9c;margin-bottom:4px} h2{color:#1f4e9c;border-bottom:2px solid #e8effb;padding-bottom:4px;margin-top:32px}
+a{color:#1f4e9c} code{background:#eef2f8;border-radius:4px;padding:1px 5px;font-size:.9em;word-break:break-all}
+table{border-collapse:collapse;width:100%;font-size:.9rem;display:block;overflow-x:auto} th,td{border:1px solid #d8dee8;padding:6px 8px;vertical-align:top;text-align:left} th{background:#e8effb}
+li{margin-bottom:5px} .volver{display:inline-block;background:#1f4e9c;color:#fff;padding:8px 14px;border-radius:8px;text-decoration:none;margin:6px 0}
+.indice{background:#f6f8fb;border:1px solid #d8dee8;border-radius:10px;padding:8px 16px;margin:14px 0}
+@media print{.volver{display:none} h2{page-break-after:avoid} table{display:table}}
+</style></head><body>
+<a class="volver" href="./">← Abrir AudioCifrado</a> <a class="volver" href="javascript:print()" style="background:#fff;color:#1f4e9c;border:1px solid #1f4e9c">🖨 Imprimir / PDF</a>
+<h1 id="manual-de-usuario-de-audiocifrado">Manual de usuario de AudioCifrado</h1>
+<p>Criptología Aplicada · CENESTUR · diciembre de 2026</p>
+<p>AudioCifrado graba una nota de voz, la cifra y genera un archivo que puedes enviar por WhatsApp. Solo quien tenga la clave correcta puede escucharla. Funciona en Android, iPhone y PC, y todo el cifrado ocurre en tu propio equipo.</p><nav class="indice"><b>Contenido</b><ol><li><a href="#enlaces">Enlaces</a></li><li><a href="#antes-de-empezar-cuatro-ideas">Antes de empezar: cuatro ideas</a></li><li><a href="#android">Android</a></li><li><a href="#iphone">iPhone</a></li><li><a href="#pc-windows-mac-o-linux">PC (Windows, Mac o Linux)</a></li><li><a href="#niveles-de-proteccion-y-laboratorio-de-ataques">Niveles de protección y laboratorio de ataques</a></li><li><a href="#problemas-frecuentes">Problemas frecuentes</a></li></ol></nav>
+<h2 id="enlaces">Enlaces</h2>
+<table>
+<thead>
+<tr>
+<th>Para qué</th>
+<th>Enlace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>App web (iPhone, PC y Android)</td>
+<td><a href="https://fleon-hub.github.io/audiocifrado/">fleon-hub.github.io/audiocifrado</a></td>
+</tr>
+<tr>
+<td>App para instalar en Android (APK)</td>
+<td><a href="https://github.com/fleon-hub/audiocifrado/releases/download/apk/AudioCifrado.apk">Descargar AudioCifrado.apk</a></td>
+</tr>
+<tr>
+<td>Código fuente</td>
+<td><a href="https://github.com/fleon-hub/audiocifrado">github.com/fleon-hub/audiocifrado</a></td>
+</tr>
+</tbody>
+</table>
+<p>La app no tiene servidor propio. GitHub solo entrega la página; los audios, las claves y los tokens nunca salen de tu equipo, salvo lo que tú compartes.</p>
+<h2 id="antes-de-empezar-cuatro-ideas">Antes de empezar: cuatro ideas</h2>
+<p>La app tiene cuatro pestañas: <strong>🎤 Enviar</strong>, <strong>📥 Recibir</strong>, <strong>🔑 Mis claves</strong> y <strong>📘 Cómo funciona</strong>.</p>
+<ul>
+<li><strong>Archivo cifrado.</strong> Es el audio convertido en bytes ilegibles. Puede viajar de dos formas: como documento <code>.cifrado</code> (o <code>.txt</code>) o como <strong>enlace</strong>. El enlace lleva el archivo dentro, después del símbolo <code>#</code>, y sirve para audios de hasta unos 20 segundos.</li>
+<li><strong>Token temporal.</strong> Es una clave aleatoria que empieza con <code>AT1-</code> y caduca (10 minutos, 1 hora, 24 horas o 7 días). Se muestra como texto y como código QR.</li>
+<li><strong>Regla de oro.</strong> El token nunca va por el mismo chat que el audio. Muéstralo en persona, díctalo por llamada o envíalo por SMS. Si ambos viajan juntos, cualquiera que vea el chat puede escuchar el audio.</li>
+<li><strong>Otras formas de proteger la clave.</strong> <em>Contraseña acordada</em>: ambos conocen una contraseña. <em>Clave pública (ECDH)</em>: cada persona crea su identidad en Mis claves y se intercambian el QR una sola vez; después no hace falta enviar ningún secreto.</li>
+</ul>
+<p>Los pasos de Enviar y Recibir son iguales en todos los equipos. Lo que cambia es cómo se instala la app y cómo llega el archivo desde WhatsApp.</p>
+<p><strong>Enviar (en cualquier equipo)</strong></p>
+<ol>
+<li>Abre <strong>🎤 Enviar</strong> y toca <strong>⏺ Grabar</strong>. La primera vez acepta el permiso del micrófono. Habla y toca <strong>⏹ Detener</strong>. Escucha la vista previa.</li>
+<li>En <strong>2. Elige el nivel de protección</strong> deja <strong>AES-256-GCM (recomendado)</strong>. En «¿De dónde sale la clave?» deja <strong>Token temporal</strong> y elige la validez.</li>
+<li>Toca <strong>🔒 Cifrar audio</strong>.</li>
+<li>Envía el audio: <strong>📤 Compartir (WhatsApp)</strong> para mandarlo como documento, o <strong>🔗 Enviar como enlace</strong> si es corto.</li>
+<li>Entrega el token por otro canal: muestra el QR en persona, «📋 Copiar token» para mandarlo por SMS, o «⬇ Guardar QR».</li>
+</ol>
+<p><strong>Recibir (en cualquier equipo)</strong></p>
+<ol>
+<li>Abre el archivo en <strong>📥 Recibir</strong>. La forma depende del equipo (ver las secciones siguientes).</li>
+<li>Revisa la cabecera: algoritmo, fecha de caducidad y, si viene firmado, quién lo firmó.</li>
+<li>Pega el token en «Token recibido», o toca <strong>📷 Escanear QR</strong> y apunta la cámara al QR del remitente.</li>
+<li>Toca <strong>🔓 Descifrar</strong> y escucha. Si el token es otro, ya caducó o el archivo fue alterado, la app lo rechaza y explica por qué.</li>
+</ol>
+<h2 id="android">Android</h2>
+<p>En Android hay dos opciones. La recomendada es el <strong>APK</strong>, porque abre los <code>.cifrado</code> directo desde WhatsApp.</p>
+<p><strong>Opción A: instalar el APK (recomendada)</strong></p>
+<ol>
+<li>En el celular abre <a href="https://github.com/fleon-hub/audiocifrado/releases/download/apk/AudioCifrado.apk">este enlace de descarga</a> con Chrome. Se descarga <code>AudioCifrado.apk</code> (unos 5 MB).</li>
+<li>Toca la notificación de descarga, o abre la app <strong>Archivos</strong> → <strong>Descargas</strong> → <code>AudioCifrado.apk</code>.</li>
+<li>Android avisará que la app viene de una fuente desconocida. Toca <strong>Configuración</strong>, activa <strong>Permitir de esta fuente</strong> para Chrome (o Archivos) y vuelve atrás.</li>
+<li>Toca <strong>Instalar</strong> y luego <strong>Abrir</strong>. Si aparece Google Play Protect, elige <strong>Instalar de todas formas</strong>: la app no está en la Play Store porque es un proyecto de clase.</li>
+<li>La primera vez que grabes o escanees un QR, acepta los permisos de <strong>micrófono</strong> y <strong>cámara</strong>.</li>
+</ol>
+<p><strong>Recibir desde WhatsApp con el APK</strong></p>
+<ol>
+<li>En el chat toca el documento <code>.cifrado</code> para descargarlo y vuelve a tocarlo.</li>
+<li>Elige <strong>AudioCifrado</strong> en «Abrir con». Si no aparece, mantén presionado el documento → <strong>⋮</strong> → <strong>Compartir</strong> → <strong>AudioCifrado</strong>.</li>
+<li>La app se abre en Recibir con el archivo cargado. Pega o escanea el token y toca <strong>Descifrar</strong>.</li>
+<li>Si te llega un <strong>enlace</strong>, tócalo: se abre en Chrome con el audio ya cargado.</li>
+</ol>
+<p><strong>Enviar desde el APK:</strong> al tocar <strong>📤 Compartir (WhatsApp)</strong> se abre la hoja de compartir de Android. Elige WhatsApp y el contacto, y el <code>.cifrado</code> llega como documento.</p>
+<p><strong>Opción B: usar la app web sin instalar nada</strong></p>
+<ol>
+<li>Abre <a href="https://fleon-hub.github.io/audiocifrado/">fleon-hub.github.io/audiocifrado</a> en Chrome.</li>
+<li>Para tenerla como app: menú <strong>⋮</strong> → <strong>Instalar app</strong> (o <strong>Agregar a pantalla principal</strong>).</li>
+<li>Instalada así, también aparece en <strong>Compartir</strong> de WhatsApp. Al compartir desde la app web, Android no acepta archivos <code>.cifrado</code>, así que la app envía el mismo contenido como <code>.txt</code>; el receptor lo abre igual.</li>
+</ol>
+<p><strong>Actualizaciones del APK:</strong> cuando el profesor publique una versión nueva, desinstala la anterior (mantén presionado el ícono → Desinstalar) e instala la nueva desde el mismo enlace. Al desinstalar se borran tu identidad y tus contactos de Mis claves.</p>
+<h2 id="iphone">iPhone</h2>
+<p>En iPhone la app se usa desde Safari y se agrega a la pantalla de inicio. Apple no permite que una app web aparezca en «Abrir con», así que para abrir documentos desde WhatsApp hay un atajo que se arma una sola vez.</p>
+<p><strong>Instalar la app</strong></p>
+<ol>
+<li>Abre <a href="https://fleon-hub.github.io/audiocifrado/">fleon-hub.github.io/audiocifrado</a> en <strong>Safari</strong>. Tiene que ser Safari: desde Chrome no se puede agregar a la pantalla de inicio.</li>
+<li>Toca el botón <strong>Compartir</strong> (cuadrado con flecha hacia arriba) → baja y toca <strong>Agregar a pantalla de inicio</strong> → <strong>Agregar</strong>.</li>
+<li>Abre la app desde el ícono nuevo. La primera vez que grabes, toca <strong>Permitir</strong> para el micrófono.</li>
+</ol>
+<p><strong>Recibir un enlace:</strong> tócalo en WhatsApp. Se abre en Safari con el audio cargado. Pega o escanea el token y toca <strong>Descifrar</strong>.</p>
+<p><strong>Recibir un documento sin atajo:</strong> en WhatsApp abre el documento → <strong>Compartir</strong> → <strong>Guardar en Archivos</strong>. Luego en AudioCifrado ve a <strong>Recibir</strong> → <strong>Elegir archivo</strong> → <strong>Explorar</strong> y búscalo.</p>
+<p><strong>Crear el atajo «Abrir en AudioCifrado» (una sola vez)</strong></p>
+<p>Se hace en la app <strong>Atajos</strong> (ícono de dos cuadrados morado y rosado), no en <strong>Ajustes</strong> (el engranaje gris). Si no la tienes, descárgala gratis del App Store.</p>
+<ol>
+<li>Abre <strong>Atajos</strong>, ve a la pestaña <strong>Atajos</strong> y toca <strong>+</strong> arriba a la derecha.</li>
+<li>Toca el nombre de arriba («Nuevo atajo») → <strong>Renombrar</strong> → escribe <code>Abrir en AudioCifrado</code>.</li>
+<li>Toca el ícono <strong>ⓘ</strong> de abajo y activa <strong>Mostrar en hoja para compartir</strong>. Toca <strong>OK</strong>.</li>
+<li>Arriba aparece el bloque «Recibir <strong>Imágenes y 18 más</strong> de Hoja para compartir». Toca «Imágenes y 18 más», toca <strong>Borrar</strong> y marca solo <strong>Archivos</strong>. Toca fuera para cerrar.</li>
+<li>En la barra de búsqueda de abajo escribe <code>base64</code> y elige <strong>Codificar en Base64</strong>. Toca la flecha <strong>›</strong> del bloque y en <strong>Saltos de línea</strong> elige <strong>Ninguno</strong>. Este paso es importante: con saltos de línea el enlace llega roto.</li>
+<li>Busca <code>URL</code> y agrega la acción <strong>URL</strong>. Toca el campo y escribe exacto, sin espacios: <code>https://fleon-hub.github.io/audiocifrado/#a=</code>. Sin dejar espacio, toca arriba del teclado la variable <strong>Texto codificado en Base64</strong> para que quede pegada al final.</li>
+<li>Busca <code>abrir URL</code> y agrega <strong>Abrir URL</strong>. Toca <strong>Listo</strong>.</li>
+</ol>
+<p>El atajo queda así: Recibir Archivos → Codificar en Base64 → URL → Abrir URL.</p>
+<p><strong>Usar el atajo</strong></p>
+<ol>
+<li>En WhatsApp toca el documento <code>.cifrado</code> para abrirlo.</li>
+<li>Toca <strong>Compartir</strong> (cuadrado con flecha) y baja hasta <strong>Abrir en AudioCifrado</strong>. Si no aparece, toca <strong>Editar acciones</strong> y agrégalo.</li>
+<li>La primera vez el iPhone pregunta si el atajo puede abrir fleon-hub.github.io: elige <strong>Permitir siempre</strong>.</li>
+<li>Se abre Safari con el audio cargado. Pon el token y toca <strong>Descifrar</strong>.</li>
+</ol>
+<p><strong>Detalle importante en iPhone:</strong> Safari y el ícono de la pantalla de inicio guardan los datos por separado. Si usas el modo de clave pública (ECDH), crea tu identidad en el mismo lugar donde vas a descifrar, o usa token o contraseña.</p>
+<h2 id="pc-windows-mac-o-linux">PC (Windows, Mac o Linux)</h2>
+<p>En la PC se usa con <strong>Chrome</strong> o <strong>Edge</strong> junto con WhatsApp Web o WhatsApp de escritorio. Necesitas un micrófono para grabar y una cámara solo si vas a escanear códigos QR.</p>
+<p><strong>Abrir o instalar la app</strong></p>
+<ol>
+<li>Abre <a href="https://fleon-hub.github.io/audiocifrado/">fleon-hub.github.io/audiocifrado</a> en Chrome o Edge.</li>
+<li>Para instalarla (opcional): en la barra de direcciones haz clic en el ícono de instalar (un monitor con una flecha), o menú <strong>⋮</strong> → <strong>Transmitir, guardar y compartir</strong> → <strong>Instalar AudioCifrado</strong>. En Edge: menú <strong>…</strong> → <strong>Aplicaciones</strong> → <strong>Instalar este sitio como aplicación</strong>.</li>
+<li>Queda como una app con su ícono en el menú Inicio y funciona sin internet.</li>
+</ol>
+<p><strong>Enviar</strong></p>
+<ol>
+<li>Graba y cifra como se explica en «Antes de empezar». Acepta el permiso del micrófono cuando el navegador lo pida.</li>
+<li>Haz clic en <strong>⬇ Descargar .cifrado</strong>. El archivo queda en tu carpeta Descargas.</li>
+<li>En WhatsApp Web abre el chat → clip <strong>📎</strong> (o <strong>+</strong>) → <strong>Documento</strong> → elige el <code>.cifrado</code>.</li>
+<li>Para audios cortos puedes usar <strong>🔗 Enviar como enlace</strong>: el enlace se copia y lo pegas en el chat.</li>
+<li>El token se envía por otro canal. Desde la PC puedes guardar el QR con <strong>⬇ Guardar QR</strong> y mostrarlo en pantalla.</li>
+</ol>
+<p><strong>Recibir</strong></p>
+<ol>
+<li>En WhatsApp Web haz clic en el documento <code>.cifrado</code> para descargarlo.</li>
+<li>En AudioCifrado ve a <strong>Recibir</strong> → <strong>Elegir archivo</strong> y búscalo en Descargas, o arrástralo desde la carpeta y suéltalo sobre la ventana de la app.</li>
+<li>Si instalaste la app, también puedes hacer clic derecho sobre el <code>.cifrado</code> → <strong>Abrir con</strong> → <strong>AudioCifrado</strong>.</li>
+<li>Pega el token, o escanea su QR con la cámara de la PC, y haz clic en <strong>🔓 Descifrar</strong>.</li>
+<li>Si te mandan un enlace, haz clic en él y la app se abre con el audio cargado.</li>
+</ol>
+<p>Sin conexión a internet también puedes usar la versión de un solo archivo, <code>AudioCifrado.html</code>, que entrega el profesor: ábrela con doble clic en Chrome o Edge.</p>
+<h2 id="niveles-de-proteccion-y-laboratorio-de-ataques">Niveles de protección y laboratorio de ataques</h2>
+<p>En <strong>Enviar → 2. Elige el nivel de protección</strong> hay ocho algoritmos, con un medidor de bits de seguridad. En <strong>Recibir</strong>, el botón <strong>🔨 Intentar romperlo</strong> hace de atacante y prueba a recuperar el audio sin la clave.</p>
+<table>
+<thead>
+<tr>
+<th>Algoritmo</th>
+<th>Seguridad de la clave</th>
+<th>Detecta cambios</th>
+<th>Qué pasa al atacarlo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>César de bytes</td>
+<td>8 bits (255 claves)</td>
+<td>No</td>
+<td>Cae en milisegundos por fuerza bruta</td>
+</tr>
+<tr>
+<td>XOR con palabra clave</td>
+<td>Prácticamente nula</td>
+<td>No</td>
+<td>Cae por texto conocido de la cabecera del audio</td>
+</tr>
+<tr>
+<td>PIN de 4 dígitos + AES</td>
+<td>≈13 bits</td>
+<td>Sí</td>
+<td>Cae en menos de un segundo probando los 10 000 PIN</td>
+</tr>
+<tr>
+<td>AES-256-CBC sin MAC</td>
+<td>256 bits</td>
+<td>No</td>
+<td>No cae, pero el audio se altera sin que se note</td>
+</tr>
+<tr>
+<td>AES-256-CTR sin MAC</td>
+<td>256 bits</td>
+<td>No</td>
+<td>No cae, pero un bit cambiado en el cifrado cambia el mismo bit del audio</td>
+</tr>
+<tr>
+<td>Contraseña + AES (PBKDF2)</td>
+<td>La de la contraseña</td>
+<td>Sí</td>
+<td>Una contraseña común cae por diccionario</td>
+</tr>
+<tr>
+<td>AES-128-GCM</td>
+<td>128 bits</td>
+<td>Sí</td>
+<td>Resiste; la app calcula cuántos años tomaría</td>
+</tr>
+<tr>
+<td>AES-256-GCM / AES-CBC + HMAC</td>
+<td>256 bits</td>
+<td>Sí</td>
+<td>Resiste; la app calcula cuántos años tomaría</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Práctica sugerida (20 minutos, en parejas)</strong></p>
+<ol>
+<li>Graba un audio de 5 segundos y cífralo con <strong>César</strong> (desplazamiento 13). Pásale el archivo a tu pareja sin decirle la clave. Tu pareja abre el archivo y toca <strong>🔨 Intentar romperlo</strong>.</li>
+<li>Repite con <strong>XOR</strong> y una palabra clave larga, y luego con <strong>PIN de 4 dígitos</strong>. Anoten cuánto tarda cada ataque.</li>
+<li>Cifra con <strong>Contraseña acordada</strong> usando <code>cenestur2026</code> y atácalo. Repite con una frase de cinco palabras al azar.</li>
+<li>Cifra con <strong>AES-256-CTR sin MAC</strong> y token. En Recibir abre <strong>🧪 Laboratorio</strong>, elige «Cambiar 1 bit del audio cifrado» y descifra con el token correcto. Repite con <strong>AES-256-GCM</strong> y comparen.</li>
+<li>Cifra con <strong>AES-256-GCM</strong> y token, y atácalo. Anoten la estimación de años y compárenla con la edad del universo (unos 14 000 millones de años).</li>
+</ol>
+<p>Cada pareja entrega una tabla con algoritmo, tiempo para romperlo y una frase que explique por qué cayó o por qué resistió. La pestaña <strong>📘 Cómo funciona</strong> de la app explica cada paso del cifrado y propone más actividades.</p>
+<h2 id="problemas-frecuentes">Problemas frecuentes</h2>
+<table>
+<thead>
+<tr>
+<th>Lo que pasa</th>
+<th>Por qué</th>
+<th>Qué hacer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>El botón Grabar no hace nada o dice que no hay micrófono</td>
+<td>El navegador no tiene permiso, o la página no se abrió con https</td>
+<td>Abre la app desde el enlace oficial. Revisa el permiso: iPhone en Ajustes → Safari → Micrófono; Android en Ajustes → Apps → AudioCifrado (o Chrome) → Permisos</td>
+</tr>
+<tr>
+<td>En iPhone, al tocar el <code>.cifrado</code> en WhatsApp solo se ve una vista previa</td>
+<td>Apple no deja que una app web aparezca en «Abrir con»</td>
+<td>Usa el atajo «Abrir en AudioCifrado», pide el audio como enlace o guárdalo en Archivos</td>
+</tr>
+<tr>
+<td>«Ese token no corresponde a este audio»</td>
+<td>El token es de otro audio o se copió incompleto</td>
+<td>Copia el token completo: <code>AT1-</code> seguido de 43 caracteres</td>
+</tr>
+<tr>
+<td>«El token caducó»</td>
+<td>Pasó la fecha de validez</td>
+<td>Pide al remitente que cifre el audio de nuevo</td>
+</tr>
+<tr>
+<td>«AES-GCM rechazó el archivo»</td>
+<td>La clave es incorrecta o el archivo se alteró</td>
+<td>Revisa la contraseña o el token y pide el archivo otra vez</td>
+</tr>
+<tr>
+<td>«Este audio se cifró para otra persona»</td>
+<td>Se usó la clave pública de otro contacto</td>
+<td>El remitente debe elegirte a ti como contacto</td>
+</tr>
+<tr>
+<td>El botón «Enviar como enlace» está desactivado</td>
+<td>El audio es demasiado largo para un mensaje de WhatsApp</td>
+<td>Envíalo como documento o graba en calidad «Voz» menos de 20 segundos</td>
+</tr>
+<tr>
+<td>El atajo abre Safari pero sin audio</td>
+<td>En el paso 5 quedaron saltos de línea, o la URL tiene un espacio</td>
+<td>Edita el atajo: Saltos de línea = Ninguno y URL sin espacios</td>
+</tr>
+<tr>
+<td>El audio descifrado no suena en otro teléfono</td>
+<td>Android graba en WebM y iPhone en MP4; algunos equipos antiguos no reproducen el otro formato</td>
+<td>Toca «Guardar audio descifrado» y ábrelo con otro reproductor</td>
+</tr>
+<tr>
+<td>Android no deja instalar el APK</td>
+<td>Falta permitir apps de fuentes desconocidas</td>
+<td>Ajustes → Seguridad → Instalar apps desconocidas → permite Chrome o Archivos</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Para recordar:</strong> la app protege el audio mientras viaja y mientras está guardado en WhatsApp. No lo protege si alguien ve el token, si el teléfono está comprometido o si el receptor graba o reenvía el audio ya descifrado.</p>
+<p><a class="volver" href="./">← Abrir AudioCifrado</a></p>
+</body></html>

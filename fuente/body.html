@@ -1,5 +1,6 @@
 <header>
   <h1>🔐 AudioCifrado</h1>
+  <a href="manual.html" id="enlManual" style="float:right;position:relative;z-index:2;margin-left:8px;color:#fff;background:rgba(255,255,255,.18);padding:5px 10px;border-radius:8px;text-decoration:none;font-size:.85rem">📖 Manual</a>
   <p>Graba una nota de voz, cífrala con AES-256-GCM y envíala por WhatsApp. Solo quien tenga el token, la contraseña o la clave privada correcta podrá escucharla.</p>
 </header>
 <nav>
@@ -231,6 +232,7 @@
 <!-- ======================= APRENDE ======================= -->
 <section id="tab-aprende" class="tab">
   <div class="card">
+    <p class="aviso info" style="margin-top:0">📖 ¿Primera vez? Lee el <a href="https://fleon-hub.github.io/audiocifrado/manual.html" target="_blank" rel="noopener">manual de usuario</a> (Android, iPhone y PC).</p>
     <h2>El recorrido completo</h2>
     <div class="flujo"><div>🎤 Audio</div><b>→</b><div>🔑 Clave de 256 bits<br><small>HKDF · ECDH · PBKDF2</small></div><b>→</b><div>🔒 AES-256-GCM</div><b>→</b><div>✍️ Firma ECDSA<br><small>opcional</small></div><b>→</b><div>📄 archivo .cifrado</div><b>→</b><div>💬 WhatsApp</div><b>→</b><div>🔓 Receptor</div></div>
     <p>WhatsApp ya cifra sus mensajes de extremo a extremo con el protocolo Signal. Aquí ponemos una capa más que no depende de nadie: el archivo viaja cifrado con una clave que WhatsApp nunca ve. Si alguien entra a tu copia de seguridad, al teléfono del receptor sin el token o a un reenvío del chat, solo encuentra bytes sin sentido.</p>
