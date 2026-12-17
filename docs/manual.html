@@ -12,7 +12,7 @@ li{margin-bottom:5px} .volver{display:inline-block;background:#1f4e9c;color:#fff
 <a class="volver" href="./">← Abrir AudioCifrado</a> <a class="volver" href="javascript:print()" style="background:#fff;color:#1f4e9c;border:1px solid #1f4e9c">🖨 Imprimir / PDF</a>
 <h1 id="manual-de-usuario-de-audiocifrado">Manual de usuario de AudioCifrado</h1>
 <p>Criptología Aplicada · CENESTUR · diciembre de 2026</p>
-<p>AudioCifrado graba una nota de voz, la cifra y genera un archivo que puedes enviar por WhatsApp. Solo quien tenga la clave correcta puede escucharla. Funciona en Android, iPhone y PC, y todo el cifrado ocurre en tu propio equipo.</p><nav class="indice"><b>Contenido</b><ol><li><a href="#enlaces">Enlaces</a></li><li><a href="#antes-de-empezar-cuatro-ideas">Antes de empezar: cuatro ideas</a></li><li><a href="#android">Android</a></li><li><a href="#iphone">iPhone</a></li><li><a href="#pc-windows-mac-o-linux">PC (Windows, Mac o Linux)</a></li><li><a href="#niveles-de-proteccion-y-laboratorio-de-ataques">Niveles de protección y laboratorio de ataques</a></li><li><a href="#problemas-frecuentes">Problemas frecuentes</a></li></ol></nav>
+<p>AudioCifrado graba una nota de voz, la cifra y genera un archivo que puedes enviar por WhatsApp. Solo quien tenga la clave correcta puede escucharla. Funciona en Android, iPhone y PC, y todo el cifrado ocurre en tu propio equipo.</p><nav class="indice"><b>Contenido</b><ol><li><a href="#enlaces">Enlaces</a></li><li><a href="#antes-de-empezar-cuatro-ideas">Antes de empezar: cuatro ideas</a></li><li><a href="#android">Android</a></li><li><a href="#iphone">iPhone</a></li><li><a href="#pc-windows-mac-o-linux">PC (Windows, Mac o Linux)</a></li><li><a href="#niveles-de-proteccion-y-laboratorio-de-ataques">Niveles de protección y laboratorio de ataques</a></li><li><a href="#laboratorio-del-atacante">Laboratorio del atacante</a></li><li><a href="#problemas-frecuentes">Problemas frecuentes</a></li></ol></nav>
 <h2 id="enlaces">Enlaces</h2>
 <table>
 <thead>
@@ -212,6 +212,21 @@ li{margin-bottom:5px} .volver{display:inline-block;background:#1f4e9c;color:#fff
 <li>Cifra con <strong>AES-256-GCM</strong> y token, y atácalo. Anoten la estimación de años y compárenla con la edad del universo (unos 14 000 millones de años).</li>
 </ol>
 <p>Cada pareja entrega una tabla con algoritmo, tiempo para romperlo y una frase que explique por qué cayó o por qué resistió. La pestaña <strong>📘 Cómo funciona</strong> de la app explica cada paso del cifrado y propone más actividades.</p>
+<h2 id="laboratorio-del-atacante">Laboratorio del atacante</h2>
+<p>El <a href="https://fleon-hub.github.io/audiocifrado/atacante.html">Laboratorio del atacante</a> es un programa aparte, de uso académico, para hacer de Eva: intercepta un archivo de AudioCifrado e intenta escucharlo sin la clave. Funciona en el navegador de cualquier equipo y no envía nada a ningún servidor. Úsalo solo con archivos de la práctica o propios.</p>
+<ol>
+<li><strong>Intercepta el archivo.</strong> Elige el <code>.cifrado</code> o <code>.txt</code>, arrástralo a la ventana, o pega el enlace o el texto que viajó por WhatsApp. Si no tienes uno, abre «🎲 Generar uno de práctica», elige el algoritmo y toca <strong>Generar e interceptar</strong>.</li>
+<li><strong>Mira lo que ve el atacante.</strong> Sin ninguna clave se ven el algoritmo, el origen de la clave, el tipo y tamaño del audio, las fechas y el firmante. El histograma y la entropía muestran si el cifrado deja patrones: AES da unos 8 bits por byte y barras parejas; César y XOR dejan picos.</li>
+<li><strong>Elige el ataque.</strong><ul>
+<li><em>Recomendado:</em> la app elige según el algoritmo (fuerza bruta, texto conocido, diccionario o estimación para AES).</li>
+<li><em>Diccionario propio:</em> pega tus contraseñas, una por línea, o carga un <code>.txt</code>. Sirve para archivos cifrados con contraseña.</li>
+<li><em>Texto conocido con audio de referencia:</em> para XOR con audios de iPhone. Graba un audio cualquiera en un iPhone y cárgalo sin cifrar.</li>
+<li><em>Manipular sin la clave:</em> altera bytes del cifrado y descarga el archivo alterado. Luego el receptor lo abre en AudioCifrado con su clave: con AES-CTR o CBC sin MAC no se da cuenta; con AES-GCM o con firma, la app lo rechaza.</li>
+</ul>
+</li>
+<li><strong>Toca ▶ Ejecutar ataque.</strong> Si cae, puedes escuchar y guardar el audio recuperado.</li>
+<li><strong>Entrega el informe.</strong> Cada ataque queda en la tabla «Informe de la práctica». Toca <strong>⬇ Descargar informe (CSV)</strong> y ábrelo en Excel.</li>
+</ol>
 <h2 id="problemas-frecuentes">Problemas frecuentes</h2>
 <table>
 <thead>

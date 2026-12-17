@@ -159,6 +159,20 @@ En **Enviar → 2. Elige el nivel de protección** hay ocho algoritmos, con un m
 
 Cada pareja entrega una tabla con algoritmo, tiempo para romperlo y una frase que explique por qué cayó o por qué resistió. La pestaña **📘 Cómo funciona** de la app explica cada paso del cifrado y propone más actividades.
 
+## Laboratorio del atacante
+
+El [Laboratorio del atacante](https://fleon-hub.github.io/audiocifrado/atacante.html) es un programa aparte, de uso académico, para hacer de Eva: intercepta un archivo de AudioCifrado e intenta escucharlo sin la clave. Funciona en el navegador de cualquier equipo y no envía nada a ningún servidor. Úsalo solo con archivos de la práctica o propios.
+
+1. **Intercepta el archivo.** Elige el `.cifrado` o `.txt`, arrástralo a la ventana, o pega el enlace o el texto que viajó por WhatsApp. Si no tienes uno, abre «🎲 Generar uno de práctica», elige el algoritmo y toca **Generar e interceptar**.
+2. **Mira lo que ve el atacante.** Sin ninguna clave se ven el algoritmo, el origen de la clave, el tipo y tamaño del audio, las fechas y el firmante. El histograma y la entropía muestran si el cifrado deja patrones: AES da unos 8 bits por byte y barras parejas; César y XOR dejan picos.
+3. **Elige el ataque.**
+   - *Recomendado:* la app elige según el algoritmo (fuerza bruta, texto conocido, diccionario o estimación para AES).
+   - *Diccionario propio:* pega tus contraseñas, una por línea, o carga un `.txt`. Sirve para archivos cifrados con contraseña.
+   - *Texto conocido con audio de referencia:* para XOR con audios de iPhone. Graba un audio cualquiera en un iPhone y cárgalo sin cifrar.
+   - *Manipular sin la clave:* altera bytes del cifrado y descarga el archivo alterado. Luego el receptor lo abre en AudioCifrado con su clave: con AES-CTR o CBC sin MAC no se da cuenta; con AES-GCM o con firma, la app lo rechaza.
+4. **Toca ▶ Ejecutar ataque.** Si cae, puedes escuchar y guardar el audio recuperado.
+5. **Entrega el informe.** Cada ataque queda en la tabla «Informe de la práctica». Toca **⬇ Descargar informe (CSV)** y ábrelo en Excel.
+
 ## Problemas frecuentes
 
 | Lo que pasa | Por qué | Qué hacer |

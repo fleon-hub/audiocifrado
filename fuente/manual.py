@@ -1,7 +1,7 @@
 # Convierte pwa_extra/manual.md en manual.html (página del manual dentro de la app web).
 import pathlib, sys, re, markdown
 d = pathlib.Path(__file__).parent
-md = (d / 'pwa_extra' / 'manual.md').read_text(encoding='utf-8')
+md = re.sub(r'(?m)^ {2,3}([-*] |\d+\. )', r'    \1', (d / 'pwa_extra' / 'manual.md').read_text(encoding='utf-8'))
 cuerpo = markdown.markdown(md, extensions=['tables', 'toc', 'sane_lists'])
 indice = ''.join(f'<li><a href="#{a}">{t}</a></li>' for a, t in re.findall(r'<h2 id="([^"]+)">(.*?)</h2>', cuerpo))
 cuerpo = cuerpo.replace('</p>', f'</p><nav class="indice"><b>Contenido</b><ol>{indice}</ol></nav>', 2).replace(f'<nav class="indice"><b>Contenido</b><ol>{indice}</ol></nav>', '', 1)
