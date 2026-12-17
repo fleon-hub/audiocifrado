@@ -1,0 +1,67 @@
+<header class="rojo">
+  <a href="./" style="float:right;position:relative;z-index:2;margin-left:8px;color:#fff;background:rgba(255,255,255,.18);padding:5px 10px;border-radius:8px;text-decoration:none;font-size:.85rem">🔐 Ir a AudioCifrado</a>
+  <h1>🕵️ Laboratorio del atacante</h1>
+  <p>Intercepta un archivo de AudioCifrado e intenta escucharlo sin la clave. Así se ve por qué caen los cifrados débiles y por qué AES-GCM resiste.</p>
+</header>
+<main>
+  <div class="aviso ojo"><b>Uso académico.</b> Úsalo solo con archivos de la práctica o con los tuyos. Atacar comunicaciones de otras personas sin su permiso es ilegal (en Ecuador, art. 230 del COIP sobre interceptación ilegal de datos).</div>
+
+  <div class="card">
+    <h2>1. Intercepta el archivo</h2>
+    <p style="margin:0 0 6px;font-size:.9rem;color:var(--gr)">Elige el <span class="mono">.cifrado</span> o <span class="mono">.txt</span>, arrástralo a la ventana, o pega el enlace o el texto que viajó por WhatsApp.</p>
+    <input type="file" id="fInter">
+    <textarea id="tInter" placeholder="https://fleon-hub.github.io/audiocifrado/#a=…  o  -----BEGIN AUDIO CIFRADO-----"></textarea>
+    <div class="fila"><button class="btn peq sec" id="bLeerInter">Leer enlace o texto</button></div>
+    <details><summary>🎲 No tengo archivo: generar uno de práctica</summary>
+      <p style="font-size:.9rem">Crea un audio sintético (WAV de 2 s) y lo cifra con el algoritmo que elijas y una clave al azar que no se muestra. Luego lo carga como si lo hubieras interceptado.</p>
+      <div class="fila"><select id="sPractica" style="width:auto">
+        <option value="CESAR">César de bytes</option><option value="XOR">XOR con palabra clave</option><option value="PIN4">PIN de 4 dígitos</option>
+        <option value="clave">AES-256-GCM con contraseña común</option><option value="AES-256-CTR">AES-256-CTR con token</option><option value="AES-256-GCM">AES-256-GCM con token</option>
+      </select><button class="btn peq" id="bPractica">Generar e interceptar</button></div>
+    </details>
+    <div id="errInter" class="aviso mal oculto"></div>
+  </div>
+
+  <div class="card oculto" id="cVista">
+    <h2>2. Lo que ve el atacante (sin ninguna clave)</h2>
+    <table class="insp" id="tVista"></table>
+    <h3>Mapa del archivo</h3>
+    <div class="mapa" id="mapaInter"></div><div class="ley" id="leyInter"></div>
+    <h3>Histograma de bytes del audio cifrado</h3>
+    <canvas id="cvHist" width="768" height="160" style="width:100%;height:160px;border:1px solid var(--bd);border-radius:8px;background:#fff"></canvas>
+    <p id="txtHist" style="font-size:.9rem"></p>
+  </div>
+
+  <div class="card oculto" id="cAtaque">
+    <h2>3. Elige el ataque</h2>
+    <div class="modo on" data-at="auto"><label><input type="radio" name="at" value="auto" checked><b>Ataque recomendado para este algoritmo</b></label><small id="recoTxt"></small></div>
+    <div class="modo" data-at="dicc"><label><input type="radio" name="at" value="dicc"><b>Diccionario propio</b> (archivos con contraseña)</label>
+      <small>Una contraseña por línea. Puedes pegar la lista o cargar un .txt.</small>
+      <div class="extra"><textarea id="tDicc" placeholder="cenestur2026&#10;quito2026&#10;…"></textarea><input type="file" id="fDicc" accept=".txt,text/plain"></div></div>
+    <div class="modo" data-at="crib"><label><input type="radio" name="at" value="crib"><b>Texto conocido con un audio de referencia</b> (XOR)</label>
+      <small>Graba con la app un audio cualquiera en el mismo tipo de equipo y cárgalo aquí sin cifrar: su cabecera es el «texto conocido».</small>
+      <div class="extra"><input type="file" id="fCrib" accept="audio/*"></div></div>
+    <div class="modo" data-at="flip"><label><input type="radio" name="at" value="flip"><b>Manipular sin la clave (bit-flipping)</b></label>
+      <small>El atacante no lee el audio, pero cambia bytes y reenvía el archivo. Luego el receptor lo abre con su clave en AudioCifrado: ¿se da cuenta?</small>
+      <div class="extra"><label>Posición dentro del audio cifrado: <b id="posTxt">50%</b><input type="range" id="rPos" min="1" max="99" value="50" style="width:100%"></label>
+        <label>Bytes a alterar: <select id="sFlipN" style="width:auto"><option>1</option><option selected>16</option><option>256</option></select></label></div></div>
+    <div class="fila"><button class="btn ro grande" id="bEjecutar">▶ Ejecutar ataque</button><button class="btn sec" id="bDetener" disabled>⏹ Detener</button></div>
+    <div class="nivel oculto" id="progInter" style="height:8px;margin:8px 0"><i></i></div>
+    <div id="logInter" class="mono" style="font-size:.8rem;white-space:pre-wrap"></div>
+  </div>
+
+  <div class="card oculto" id="cRes">
+    <h2>4. Resultado</h2>
+    <div id="resTxt" class="aviso"></div>
+    <audio id="aInter" controls class="oculto"></audio>
+    <div class="fila"><button class="btn peq sec oculto" id="bGuardarAudio">⬇ Guardar audio recuperado</button><button class="btn peq sec oculto" id="bGuardarAlterado">⬇ Descargar archivo alterado</button></div>
+  </div>
+
+  <div class="card">
+    <h2>5. Informe de la práctica</h2>
+    <p style="margin:0 0 6px;font-size:.9rem;color:var(--gr)">Cada ataque queda registrado aquí. Descárgalo en CSV para entregarlo.</p>
+    <div style="overflow-x:auto"><table class="insp niveles" id="tInforme"><tr><td><b>Hora</b></td><td><b>Archivo</b></td><td><b>Algoritmo</b></td><td><b>Ataque</b></td><td><b>Resultado</b></td><td><b>Tiempo</b></td></tr></table></div>
+    <div class="fila"><button class="btn peq sec" id="bCSV">⬇ Descargar informe (CSV)</button><button class="btn peq sec" id="bBorrarInf">🗑 Vaciar</button></div>
+  </div>
+</main>
+<footer>Laboratorio del atacante · AudioCifrado · Criptología Aplicada. Todo se ejecuta en tu equipo; nada se envía a ningún servidor.</footer>

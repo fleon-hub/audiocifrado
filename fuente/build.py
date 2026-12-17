@@ -12,6 +12,18 @@ PWA_HEAD = '''<link rel="manifest" href="manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="AudioCifrado">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">'''
+def atacante(extra=''):
+    return f'''<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#8a1c1c">
+{extra}
+<title>Laboratorio del atacante · AudioCifrado</title>
+<style>{r('style.css')}{r('atacante.css')}</style></head><body>
+{r('atacante_body.html')}
+<script>{r('core.js')}</script>
+<script>{r('atacante.js')}</script>
+</body></html>'''
 def html(extra=''):
     return f'''<!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
@@ -23,6 +35,7 @@ def html(extra=''):
 {r('body.html')}
 <script>{r('qrcode.min.js')}</script>
 <script>{r('jsqr.min.js')}</script>
+<script>{r('core.js')}</script>
 <script>{r('app.js')}</script>
 </body></html>'''
 a = sys.argv[1:]
@@ -31,6 +44,7 @@ if a[:1] == ['--pwa']:
     (out / 'index.html').write_text(html(PWA_HEAD), encoding='utf-8')
     for f in ['manifest.webmanifest', 'sw.js', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png']:
         shutil.copy(d / 'pwa_extra' / f, out / f)
+    (out / 'atacante.html').write_text(atacante('<link rel="icon" href="icon-192.png">'), encoding='utf-8')
     import subprocess; subprocess.run([sys.executable, str(d / 'manual.py'), str(out / 'manual.html')], check=True)
     print('PWA en', out)
 elif a[:1] == ['--app']:
@@ -39,3 +53,4 @@ elif a[:1] == ['--app']:
 else:
     out = pathlib.Path(a[0]) if a else d / 'AudioCifrado.html'
     out.write_text(html(), encoding='utf-8'); print(out)
+    (out.parent / 'Laboratorio_Atacante.html').write_text(atacante(), encoding='utf-8')
