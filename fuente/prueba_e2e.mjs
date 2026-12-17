@@ -31,7 +31,7 @@ await B.fill('#iToken','AT1-'+'A'.repeat(43)); await B.click('#bDescifrar');
 console.log('  token malo ->', await B.textContent('#errDesc'));
 ok((await B.textContent('#errDesc')).includes('no corresponde'),'token incorrecto rechazado');
 // token por QR desde imagen
-await B.fill('#iToken',''); await B.setInputFiles('#fQRTok', fQR); await B.waitForFunction(()=>document.querySelector('#iToken').value||!document.querySelector('#errDesc').classList.contains('oculto')); console.log('  QR ->', await B.inputValue('#iToken'), await B.textContent('#errDesc'));
+await B.fill('#iToken',''); await B.setInputFiles('#fQRTok', fQR); await B.waitForFunction(()=>document.querySelector('#iToken').value); console.log('  QR ->', await B.inputValue('#iToken'), await B.textContent('#errDesc'));
 await B.evaluate(()=>document.querySelectorAll('details').forEach(d=>d.open=true));
 ok((await B.inputValue('#iToken'))===token,'QR leído desde imagen = token');
 // manipulaciones
